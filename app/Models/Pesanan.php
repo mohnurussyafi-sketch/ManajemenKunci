@@ -10,5 +10,19 @@ class Pesanan extends Model
     use HasFactory;
 
     // Tambahkan ini agar kolom bisa diisi
-    protected $fillable = ['user_id', 'nama', 'alamat', 'status'];
+    // app/Models/Pesanan.php
+        protected $fillable = [
+    'user_id',
+    'nama',
+    'tipe_kunci',
+    'keluhan',
+    'alamat',
+    'latitude',
+    'longitude',
+    'wa',
+    'status',
+    'nominal_pembayaran', // <-- PASTIKAN BARIS INI ADA
+    'metode_pembayaran',
+    'status_pembayaran',  // <-- PASTIKAN BARIS INI ADA
+];
 }

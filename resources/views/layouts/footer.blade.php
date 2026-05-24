@@ -1,7 +1,7 @@
-<footer class="bg-slate-900 text-white py-12">
+<footer class="bg-slate-900 text-white py-12 mt-auto">
     <div class="max-w-7xl mx-auto px-4">
         <div class="grid md:grid-cols-3 gap-12 mb-8">
-            <!-- Brand & Tagline -->
+            
             <div class="space-y-4">
                 <div class="flex items-center gap-2">
                     <div class="bg-blue-600 p-2 rounded-lg">
@@ -14,28 +14,26 @@
                 </p>
             </div>
 
-            <!-- Quick Links -->
             <div>
                 <h4 class="font-bold mb-6 text-lg">Tautan Cepat</h4>
                 <ul class="space-y-4 text-slate-400 text-sm">
-                    <li><a href="{{ route('home') }}" class="hover:text-blue-400 transition">Beranda</a></li>
+                    <li><a href="/" class="hover:text-blue-400 transition">Beranda</a></li>
                     <li><a href="{{ route('info') }}" class="hover:text-blue-400 transition">Informasi Kunci</a></li>
-                    <li><<a href="{{ route('tentang.kami') }}" class="hover:text-blue-600 transition">Tentang Kami</a></li>
-                    <li><a href="https://wa.me/6285953827558" class="hover:text-blue-400 transition">Hubungi Kami</a></li>
+                    <li><a href="{{ route('tentang.kami') }}" class="hover:text-blue-600 transition">Tentang Kami</a></li>
+                    <li><a href="https://wa.me/6285953827558" target="_blank" class="hover:text-blue-400 transition">Hubungi Kami</a></li>
                 </ul>
             </div>
 
-            <!-- Contact Info -->
             <div>
                 <h4 class="font-bold mb-6 text-lg">Kontak</h4>
                 <ul class="space-y-4 text-slate-400 text-sm">
                     <li class="flex items-start gap-3">
                         <i class="fas fa-map-marker-alt text-blue-400 mt-1"></i>
-                        <span>Jl. Raya Madura No. 123, Indonesia</span>
+                        <span>Jl. Ps. 17 Agustus, Pajagalan, Kec. Sumenep, Kabupaten Sumenep, Jawa Timur</span>
                     </li>
                     <li class="flex items-center gap-3">
                         <i class="fas fa-phone-alt text-blue-400"></i>
-                        <span>+62 859-5382-7558<span>
+                        <span>+62 859-5382-7558</span>
                     </li>
                     <li class="flex items-center gap-3">
                         <i class="fas fa-envelope text-blue-400"></i>
@@ -47,7 +45,7 @@
 
         <hr class="border-slate-800 mb-8">
 
-        <div class="flex flex-col md:row justify-between items-center gap-4 text-slate-500 text-xs">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-xs">
             <p>© 2026 ICB25 | AnggaSyafiq</p>
             <div class="flex gap-6">
                 <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>

@@ -5,53 +5,54 @@
 <section id="page-info">
     <div class="max-w-4xl mx-auto px-4 py-16">
         <div class="text-center mb-16">
-            <h2 class="text-3xl md:text-4xl font-bold mb-4">Informasi Jenis Kunci</h2>
-            <p class="text-slate-600">Pilih kategori kunci di bawah ini untuk melihat detail jenisnya.</p>
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 tracking-tight text-slate-800">Informasi Jenis Kunci</h2>
+            <p class="text-slate-600">Pilih kategori kunci di bawah ini untuk melihat detail jenis layanan kami.</p>
         </div>
 
         <div class="grid gap-6">
-            <div onclick="showDetails('rumah')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:row gap-6 items-center cursor-pointer hover:border-blue-500 hover:shadow-md transition group">
+            <div onclick="showDetails('rumah')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-6 items-center cursor-pointer hover:border-blue-500 hover:shadow-md transition group">
                 <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 text-3xl group-hover:scale-110 transition">
                     <i class="fas fa-home"></i>
                 </div>
                 <div class="flex-1 text-center md:text-left">
-                    <h4 class="text-xl font-bold mb-2">Kunci Rumah & Bangunan</h4>
+                    <h4 class="text-xl font-bold mb-2 text-slate-800">Kunci Rumah & Bangunan</h4>
                     <p class="text-slate-500 text-sm">Klik untuk melihat jenis kunci pintu, gembok, dan loker.</p>
                 </div>
-                <i class="fas fa-chevron-right text-slate-300 group-hover:text-blue-500 transition"></i>
+                <i class="fas fa-chevron-right text-slate-300 group-hover:text-blue-500 transition hidden md:block"></i>
             </div>
 
-            <div onclick="showDetails('mobil')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:row gap-6 items-center cursor-pointer hover:border-orange-500 hover:shadow-md transition group">
+            <div onclick="showDetails('mobil')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-6 items-center cursor-pointer hover:border-orange-500 hover:shadow-md transition group">
                 <div class="w-20 h-20 bg-orange-100 rounded-2xl flex items-center justify-center text-orange-600 text-3xl group-hover:scale-110 transition">
                     <i class="fas fa-car"></i>
                 </div>
                 <div class="flex-1 text-center md:text-left">
-                    <h4 class="text-xl font-bold mb-2">Kunci Mobil (Immobilizer)</h4>
+                    <h4 class="text-xl font-bold mb-2 text-slate-800">Kunci Mobil (Immobilizer)</h4>
                     <p class="text-slate-500 text-sm">Klik untuk melihat detail kunci remote dan sistem keamanan mobil.</p>
                 </div>
-                <i class="fas fa-chevron-right text-slate-300 group-hover:text-orange-500 transition"></i>
+                <i class="fas fa-chevron-right text-slate-300 group-hover:text-orange-500 transition hidden md:block"></i>
             </div>
 
-            <div onclick="showDetails('motor')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:row gap-6 items-center cursor-pointer hover:border-green-500 hover:shadow-md transition group">
+            <div onclick="showDetails('motor')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-6 items-center cursor-pointer hover:border-green-500 hover:shadow-md transition group">
                 <div class="w-20 h-20 bg-green-100 rounded-2xl flex items-center justify-center text-green-600 text-3xl group-hover:scale-110 transition">
                     <i class="fas fa-motorcycle"></i>
                 </div>
                 <div class="flex-1 text-center md:text-left">
-                    <h4 class="text-xl font-bold mb-2">Kunci Sepeda Motor</h4>
+                    <h4 class="text-xl font-bold mb-2 text-slate-800">Kunci Sepeda Motor</h4>
                     <p class="text-slate-500 text-sm">Klik untuk melihat jenis kunci magnetik, keyless, dan standar motor.</p>
                 </div>
-                <i class="fas fa-chevron-right text-slate-300 group-hover:text-green-500 transition"></i>
+                <i class="fas fa-chevron-right text-slate-300 group-hover:text-green-500 transition hidden md:block"></i>
             </div>
         </div>
 
-        <div id="detail-section" class="mt-12 hidden fade-in">
+        <div id="detail-section" class="mt-12 hidden">
             <div class="bg-slate-900 text-white p-8 rounded-3xl shadow-2xl">
                 <div class="flex justify-between items-center mb-6">
                     <h3 id="detail-title" class="text-2xl font-bold text-blue-400">Judul Detail</h3>
-                    <button onclick="closeDetails()" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+                    <button onclick="closeDetails()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fas fa-times"></i></button>
                 </div>
                 <div id="detail-content" class="grid md:grid-cols-2 gap-6 text-slate-300">
-                    </div>
+                    {{-- Diisi otomatis oleh JavaScript --}}
+                </div>
             </div>
         </div>
     </div>

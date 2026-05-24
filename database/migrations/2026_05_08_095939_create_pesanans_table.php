@@ -12,13 +12,16 @@ return new class extends Migration
     public function up()
 {
     Schema::create('pesanans', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Hubungkan ke tabel users
-        $table->string('nama');
-        $table->text('alamat');
-        $table->string('status')->default('pending'); // Kita langsung masukkan status di sini
-        $table->timestamps();
-    });
+    $table->id();
+    $table->foreignId('user_id')->constrained()->onDelete('cascade');
+    $table->string('nama');
+    $table->string('tipe_kunci');
+    $table->text('keluhan'); // Kita pakai nama keluhan sesuai form
+    $table->text('alamat');
+    $table->string('wa');
+    $table->string('status')->default('pending');
+    $table->timestamps();
+});
 }
 
     /**
