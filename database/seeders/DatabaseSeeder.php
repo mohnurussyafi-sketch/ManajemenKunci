@@ -14,11 +14,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Membuat Akun Admin Otomatis
-        User::create([
-            'nama' => 'Admin SumekarKunci',
+                User::create([
+            'name' => 'Admin SumekarKunci',
             'email' => 'admin@gmail.com',
-            'wa' => '6285953827558', // Sesuaikan nomor WA
-            'password' => Hash::make('passwordadmin'), // Password untuk login
+            'username' => 'admin', // <-- TAMBAHKAN BARIS INI
+            'password' => Hash::make('admin192708'), // atau bcrypt
             'role' => 'admin',
         ]);
 

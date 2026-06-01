@@ -23,32 +23,35 @@
             </div>
         @endif
 
-        <form class="mt-8 space-y-4" action="{{ route('register') }}" method="POST">
+        {{-- 1. Menambahkan autocomplete="off" pada form utama --}}
+        <form class="mt-8 space-y-4" action="{{ route('register') }}" method="POST" autocomplete="off">
             @csrf
             <div class="space-y-4">
                 <div>
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Nama Lengkap</label>
-                    <input type="text" name="name" required value="{{ old('name') }}" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="Contoh: Angga Syafiq">
+                    <input type="text" name="name" required value="{{ old('name') }}" autocomplete="off" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="Contoh: Angga Syafiq">
                 </div>
 
                 <div>
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Username</label>
-                    <input type="text" name="username" required value="{{ old('username') }}" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="untuk login...">
+                    {{-- 2. Menggunakan 'new-username' agar Chrome tahu ini bukan form login akun lama --}}
+                    <input type="text" name="username" required value="{{ old('username') }}" autocomplete="new-username" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="untuk login...">
                 </div>
 
                 <div>
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Email</label>
-                    <input type="email" name="email" required value="{{ old('email') }}" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="email@contoh.com">
+                    {{-- 3. Menggunakan 'one-time-code' adalah trik paling ampuh memaksa Chrome tidak memunculkan drop-down email lama --}}
+                    <input type="email" name="email" required value="{{ old('email') }}" autocomplete="one-time-code" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="email@contoh.com">
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Password</label>
-                        <input type="password" name="password" required class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="••••••••">
+                        <input type="password" name="password" required autocomplete="new-password" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="••••••••">
                     </div>
                     <div>
                         <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Konfirmasi</label>
-                        <input type="password" name="password_confirmation" required class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="••••••••">
+                        <input type="password" name="password_confirmation" required autocomplete="new-password" class="w-full mt-1 px-4 py-3 rounded-xl bg-slate-50 border-transparent focus:bg-white focus:ring-2 focus:ring-indigo-500 transition text-sm" placeholder="••••••••">
                     </div>
                 </div>
             </div>

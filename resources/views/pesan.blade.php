@@ -67,7 +67,7 @@
                 <label class="block text-sm font-semibold mb-2">Nomor WhatsApp</label>
                 <div class="relative">
                     <span class="absolute left-4 top-3 text-slate-400">+62</span>
-                    <input type="number" name="wa" class="w-full px-14 py-3 rounded-xl border border-slate-200 focus:border-blue-500 outline-none transition" placeholder="8123456789" required>
+                   <input type="tel" name="wa" minlength="10" pattern="[0-9]+" class="w-full px-14 py-3 rounded-xl border border-slate-200 focus:border-blue-500 outline-none transition" placeholder="8123456789" required oninput="this.value = this.value.replace(/[^0-9]/g, '');">
                 </div>
             </div>
 

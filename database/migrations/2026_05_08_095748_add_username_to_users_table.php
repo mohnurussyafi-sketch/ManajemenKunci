@@ -13,7 +13,7 @@ return new class extends Migration
 {
     Schema::table('users', function (Blueprint $table) {
         // Menambahkan kolom username setelah kolom id
-        $table->string('username')->unique()->after('id');
+        $table->string('username')->unique()->after('name');
     });
 }
 

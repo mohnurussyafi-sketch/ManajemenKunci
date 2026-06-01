@@ -91,7 +91,7 @@ Route::post('/logout', function (Request $request) {
 
 
 // ==========================================
-// 3. AREA TERPROTEKSI (PELANGGAN) - DIJAMIN AMAN & TIDAK BOCOR
+// 3. AREA TERPROTEKSI (PELANGGAN)
 // ==========================================
 Route::middleware(['auth'])->group(function () {
     
@@ -121,13 +121,11 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('pesanan.user')->with('success', 'Pesanan Anda berhasil dikirim!');
     })->name('pesan.kirim');
 
-    // SOLUSI ABSOLUT 1: Data difilter pakai Auth::id() langsung di sini, variabel disamakan ($user_pesanan) agar sinkron ke file blade view Anda.
     Route::get('/pesanan-saya', function () {
         $user_pesanan = Pesanan::where('user_id', Auth::id())->latest()->get();
         return view('pesanan_saya', compact('user_pesanan'));
     })->name('pesanan.user');
 
-    // SOLUSI ABSOLUT 2: Upload file bukti transfer langsung diproses aman dengan proteksi where('user_id')
     Route::post('/pesanan/{id}/upload-bukti', function (Request $request, $id) {
         $request->validate([
             'bukti_pembayaran' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -144,13 +142,15 @@ Route::middleware(['auth'])->group(function () {
             $nama_file = 'bukti_' . $pesanan->id . '_' . time() . '.' . $file->getClientOriginalExtension();
             $file->move(public_path('storage/bukti_transfer'), $nama_file);
 
-            $pesanan->update(['bukti_pembayaran' => $nama_file]);
+            $pesanan->update([
+                'bukti_pembayaran' => $nama_file,
+                'status_pembayaran' => 'Menunggu Konfirmasi'
+            ]);
         }
 
-        return redirect()->back()->with('success', 'Bukti pembayaran berhasil dikirim! Menunggu konfirmasi admin.');
+        return redirect()->route('pesanan.user')->with('success', 'Bukti pembayaran berhasil dikirim! Menunggu konfirmasi admin.');
     })->name('pesanan.upload_bukti');
 
-    // Fitur Persetujuan Harga (Acc) oleh Pelanggan sebelum pesanan diproses teknisi
     Route::post('/pesanan/{id}/respon-harga', function (Request $request, $id) {
         $request->validate([
             'aksi' => 'required|in:setuju,tolak'
@@ -163,17 +163,16 @@ Route::middleware(['auth'])->group(function () {
                 'status' => 'diterima', 
                 'status_pembayaran' => 'Menunggu Pembayaran'
             ]);
-            return back()->with('success', 'Harga disetujui! Silakan pilih metode pembayaran atau tunggu teknisi pengerjaan.');
+            return redirect()->route('pesanan.user')->with('success', 'Harga disetujui! Silakan pilih metode pembayaran atau tunggu teknisi pengerjaan.');
         } else {
             $pesanan->update([
                 'status' => 'ditolak',
                 'status_pembayaran' => 'Dibatalkan Pelanggan'
             ]);
-            return back()->with('error', 'Pesanan berhasil dibatalkan.');
+            return redirect()->route('pesanan.user')->with('error', 'Pesanan berhasil dibatalkan.');
         }
     })->name('pesanan.respon_harga');
 
-    // SOLUSI ABSOLUT 3: Proses switch metode pembayaran langsung diamankan di dalam rute
     Route::match(['get', 'post'], '/pesanan/{id}/bayar', function (Request $request, $id) {
         $pesanan = Pesanan::where('user_id', Auth::id())->findOrFail($id);
         
@@ -214,16 +213,14 @@ Route::middleware(['auth'])->group(function () {
 // ==========================================
 Route::middleware(['auth'])->prefix('admin')->group(function () {
     
-    Route::any('/', function() {
-        if (auth()->user()->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
-        }
+    Route::get('/', function() {
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         return redirect()->route('admin.dashboard');
     });
 
     // --- A. DASHBOARD UTAMA ADMIN ---
     Route::get('/dashboard', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
 
         $pesanan_terbaru = Pesanan::whereIn('status', ['pending', 'diterima', 'menunggu_persetujuan'])->latest()->get();
         $total_order_hari_ini = Pesanan::whereDate('created_at', today())->count();
@@ -233,7 +230,6 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
                                     ->sum('nominal_pembayaran');
         
         $pendapatan_format = 'Rp ' . number_format($total_pendapatan, 0, ',', '.');
-
         $stok_menipis = MaterialKunci::where('stok', '<', 10)->count();
         $total_pelanggan = User::where('role', 'pelanggan')->count();
         $all_berita = Berita::latest()->get();
@@ -246,29 +242,35 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
     // --- B. MANAJEMEN ANTRIAN PESANAN MASUK ---
     Route::get('/pesanan', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $pesanan = Pesanan::whereNotIn('status', ['selesai', 'ditolak'])->latest()->get();
         $stok_bahan = MaterialKunci::where('stok', '>', 0)->get();
-        
         return view('admin.pesanan_index', compact('pesanan', 'stok_bahan'));
     })->name('admin.pesanan.index');
 
     // --- C. RIWAYAT TRANSAKSI ---
     Route::get('/riwayat', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $riwayat = Pesanan::where('status', 'selesai')->orWhere('status_pembayaran', 'Lunas')->latest()->get();
         return view('admin.riwayat_index', compact('riwayat'));
     })->name('admin.riwayat.index');
 
+    // --- LAPORAN INDEX ---
+    Route::get('/laporan', [PesananController::class, 'laporanIndex'])->name('admin.laporan.index');
+
     // --- D. LOGISTIK & STOK MATERIAL KUNCI ---
     Route::get('/stok-material', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $materials = MaterialKunci::latest()->get();
         return view('admin.stok_index', compact('materials'));
     })->name('admin.stok.index');
 
     Route::post('/stok-material/simpan', function (Request $request) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $request->validate([
             'nama_bahan' => 'required|string|max:255',
             'stok' => 'required|numeric|min:0',
@@ -280,7 +282,8 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     })->name('admin.stok.simpan');
 
     Route::put('/stok-material/{id}/update', function (Request $request, $id) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $request->validate([
             'nama_bahan' => 'required|string|max:255',
             'stok' => 'required|numeric|min:0',
@@ -293,26 +296,29 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     })->name('admin.stok.update');
 
     Route::delete('/stok-material/{id}/hapus', function ($id) {
-        if (auth()->user()->role !== 'admin') abort(403); 
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         MaterialKunci::findOrFail($id)->delete();
         return back()->with('success', 'Material berhasil dihapus dari stok.');
     })->name('admin.stok.hapus');
 
     // --- E. KATEGORI BENGKEL ---
     Route::get('/kategori-jasa', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         return view('admin.kategori_index');
     })->name('admin.kategori.index');
 
     // --- F. KELOLA INFORMASI BERITA ---
     Route::get('/kelola-berita', function () {
-       if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $all_berita = Berita::latest()->get();
         return view('admin.berita_index', compact('all_berita'));
     })->name('admin.berita.index');
 
     Route::post('/berita/simpan', function (Request $request) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $request->validate(['judul' => 'required', 'isi' => 'required', 'foto' => 'nullable|image|max:2048']);
         
         $nama_file = null;
@@ -324,16 +330,31 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
         return back()->with('success', 'Berita berhasil diterbitkan!');
     })->name('admin.berita.simpan');
 
+    // Rute Hapus Berita (Ditambahkan untuk memperbaiki error)
+    Route::delete('/berita/{id}/hapus', function ($id) {
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+        
+        $berita = Berita::findOrFail($id);
+        if ($berita->foto && file_exists(public_path('uploads/berita/' . $berita->foto))) {
+            unlink(public_path('uploads/berita/' . $berita->foto));
+        }
+        $berita->delete();
+        
+        return back()->with('success', 'Berita berhasil dihapus!');
+    })->name('admin.berita.hapus');
+
     // --- G. DATA MASTER AKUN PELANGGAN ---
     Route::get('/pelanggan', function () {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $users = User::whereIn('role', ['pelanggan', 'Pelanggan', 'PELANGGAN'])->latest()->get();
         return view('admin.pelanggan_index', compact('users'));
     })->name('admin.pelanggan.index');
 
     // --- H. PROSES AKSI PENGELOLAAN DATA ANTRIAN ADMIN ---
     Route::post('/pesanan/{id}/tentukan-nominal', function (Request $request, $id) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $request->validate(['nominal_pembayaran' => 'required|numeric|min:0']);
         
         Pesanan::findOrFail($id)->update([
@@ -347,13 +368,15 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
     Route::post('/pesanan/{id}/selesai', [PesananController::class, 'prosesPelayananAdmin'])->name('admin.pesanan.selesai');
 
     Route::post('/pesanan/{id}/konfirmasi-lunas', function ($id) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         Pesanan::findOrFail($id)->update(['status_pembayaran' => 'Lunas']);
         return redirect()->back()->with('success', 'Pembayaran terverifikasi lunas!');
     })->name('admin.pesanan.lunas');
 
     Route::patch('/pesanan/{id}/{status}', function ($id, $status) {
-        if (auth()->user()->role !== 'admin') abort(403);
+        if (auth()->user()->role !== 'admin') abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
+
         $allowed = ['pending', 'diterima', 'ditolak', 'selesai', 'menunggu_persetujuan'];
         if (!in_array($status, $allowed)) {
             return back()->with('error', 'Status tidak valid!');

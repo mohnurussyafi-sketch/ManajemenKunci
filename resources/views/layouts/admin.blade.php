@@ -52,6 +52,13 @@
                     <i class="fas fa-check-double w-4"></i> Riwayat Layanan
                 </a>
 
+                {{-- BARU: Menu Laporan Keuangan dimasukkan di sini --}}
+                <a href="{{ route('admin.laporan.index') }}" 
+                   class="flex items-center gap-3 px-4 py-2.5 text-xs font-bold rounded-xl transition 
+                   {{ Route::is('admin.laporan.index') ? 'text-white bg-blue-600 shadow-sm' : 'hover:bg-slate-900 hover:text-white' }}">
+                    <i class="fas fa-chart-bar w-4 text-sm"></i> Laporan Keuangan
+                </a>
+
                 <p class="text-[10px] font-bold text-slate-600 uppercase tracking-widest pl-3 pt-4 mb-2">Logistik & Produk</p>
                 
                 <a href="{{ route('admin.stok.index') }}" 
